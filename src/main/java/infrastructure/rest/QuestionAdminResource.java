@@ -3,6 +3,7 @@ package infrastructure.rest;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.Response;
 
 @Path("/api/v1/questions")
 @Produces(MediaType.APPLICATION_JSON)
@@ -13,8 +14,8 @@ public class QuestionAdminResource {
 
     @DELETE
     @Path("/{id}")
-    public jakarta.ws.rs.core.Response delete(@PathParam("id") Long id){
+    public Response delete(@PathParam("id") Long id){
         deleteQuestionAdapter.delete(id);
-        return jakarta.ws.rs.core.Response.noContent().build();
+        return Response.noContent().build();
     }
 }

@@ -25,10 +25,9 @@ public class SubmitPublicResponseUseCase {
 
     @Transactional
     public SubmitResponseResult execute(Long surveyId, SubmitResponseRequest req) {
-        // (opcional) validar que la encuesta exista
+        // validar que la encuesta exista
         surveyRepo.findByIdOptional(surveyId).orElseThrow(NotFoundException::new);
 
-        // 1) Upsert de usuario por email/document
         var user = userRepo.findByEmail(req.getUser().getEmail())
                 .or(() -> userRepo.findByDocument(req.getUser().getDocument()))
                 .orElseGet(() -> {
@@ -41,7 +40,6 @@ public class SubmitPublicResponseUseCase {
                     return u;
                 });
 
-        // 2) Crear/obtener SurveyResponse (único por survey+user)
         var resp = responseRepo.findBySurveyAndUser(surveyId, user.getId())
                 .orElseGet(() -> {
                     var r = SurveyResponseEntity.builder()
@@ -91,8 +89,6 @@ public class SubmitPublicResponseUseCase {
                 answerRepo.persist(ans);
             }
         }
-
-        // (opcional) marcar submittedAt aquí si quieres cerrar la respuesta
 
         return new SubmitResponseResult(resp.getId());
     }
